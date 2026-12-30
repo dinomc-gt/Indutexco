@@ -353,7 +353,7 @@ select:focus {
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 950px;
+    min-width: 1050px;
 }
 
 thead {
@@ -580,6 +580,200 @@ tbody tr:hover {
         grid-template-columns: 1fr;
     }
 }
+
+body {
+    background: #f3f6fa;
+    color: #17283f;
+}
+
+.header {
+    background: #14263d;
+    border-bottom: 3px solid #e28a38;
+    padding: 22px 30px;
+}
+
+.header h1 {
+    color: #fff;
+    letter-spacing: -.03em;
+}
+
+.header p {
+    color: #bdc9d8;
+}
+
+#lastUpdate {
+    color: #9eafc3;
+}
+
+.header-actions {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.year-control {
+    display: grid;
+    gap: 6px;
+    color: #bdc9d8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.year-control select {
+    min-width: 120px;
+    height: 42px;
+    border-color: #42536a;
+    background: #203650;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.update-btn {
+    min-height: 42px;
+    background: #e28a38;
+    border-radius: 8px;
+    box-shadow: none;
+    font-weight: 700;
+}
+
+.update-btn:hover {
+    background: #c96e24;
+}
+
+.container {
+    max-width: 1440px;
+    padding-top: 28px;
+}
+
+.kpi,
+.filters,
+.chart-card,
+.table-card {
+    border-color: #e1e7ef;
+    border-radius: 12px;
+    box-shadow: 0 5px 18px rgba(27, 49, 76, .055);
+}
+
+.kpi::before {
+    height: 4px;
+    background: #e28a38;
+}
+
+.kpi-label {
+    color: #66758a;
+    font-weight: 600;
+}
+
+.kpi-value,
+.chart-title,
+.table-title {
+    color: #17283f;
+}
+
+.kpi-small,
+.chart-subtitle {
+    color: #8794a6;
+}
+
+.filters {
+    gap: 10px;
+    padding: 16px;
+}
+
+input,
+select {
+    border-color: #d8e0e9;
+    border-radius: 8px;
+    color: #34445a;
+}
+
+input:focus,
+select:focus {
+    border-color: #6184aa;
+    box-shadow: 0 0 0 3px rgba(71, 112, 157, .12);
+}
+
+.chart-card {
+    padding: 22px;
+}
+
+.bar {
+    background: #315d86;
+    border-radius: 5px 5px 1px 1px;
+}
+
+.pie-tooltip {
+    background: #14263d;
+}
+
+.table-header {
+    border-bottom-color: #e5eaf0;
+}
+
+th {
+    background: #edf2f7;
+    color: #64748a;
+    border-bottom-color: #dfe6ee;
+}
+
+td {
+    border-bottom-color: #edf0f4;
+}
+
+tbody tr:hover {
+    background: #f4f7fa;
+}
+
+.order-number {
+    color: #315d86;
+}
+
+.delivery-soon {
+    color: #b86a1e;
+}
+
+.modal-bg {
+    background: rgba(16, 32, 51, .55);
+}
+
+.modal {
+    border-radius: 12px;
+}
+
+.modal-header {
+    border-bottom-color: #e5eaf0;
+}
+
+.close {
+    background: #edf2f7;
+    color: #315d86;
+}
+
+.close:hover {
+    background: #dfe8f1;
+}
+
+@media (max-width: 600px) {
+    .header-inner {
+        flex-direction: column;
+    }
+
+    .header-actions {
+        width: 100%;
+        align-items: stretch;
+    }
+
+    .year-control {
+        flex: 1;
+    }
+
+    .year-control select {
+        width: 100%;
+    }
+}
 </style>
 </head>
 
@@ -589,19 +783,26 @@ tbody tr:hover {
 
     <div class="header-inner">
 
-        <div>
+        <div class="header-copy">
             <h1>Dashboard de Pedidos</h1>
 
             <p>
-                Seguimiento del trabajo realizado y pedidos programados
+                Control y seguimiento de pedidos
             </p>
 
             <div id="lastUpdate"></div>
         </div>
 
-        <button class="update-btn" onclick="loadData()">
-            ↻ Actualizar
-        </button>
+        <div class="header-actions">
+            <label class="year-control" for="yearFilter">
+                Año de consulta
+                <select id="yearFilter" aria-label="Seleccionar año"></select>
+            </label>
+
+            <button class="update-btn" onclick="loadData()">
+                ↻ Actualizar
+            </button>
+        </div>
 
     </div>
 
@@ -743,6 +944,7 @@ tbody tr:hover {
                         <th>Emisión</th>
                         <th>Entrega</th>
                         <th>Producto</th>
+                        <th>Tipo de etiqueta</th>
                         <th>Prendas</th>
                         <th>Valor</th>
                         <th>Usuario</th>
@@ -752,7 +954,7 @@ tbody tr:hover {
                 <tbody id="tableBody">
 
                     <tr>
-                        <td colspan="9" class="loading">
+                        <td colspan="10" class="loading">
                             Cargando datos...
                         </td>
                     </tr>
@@ -794,11 +996,15 @@ tbody tr:hover {
 
 <script>
 
-const CSV_URL =
-"https://docs.google.com/spreadsheets/d/e/2PACX-1vS3e4wkTOGS0LzTHuzOi7mdaETyg6_t1MQAHB4cwsl18Wu-ZnlOUlq8f26HkFPdeyTjECM6udljL63p/pub?output=csv";
+const SHEET_URLS = {
+    "2025": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRyMU9N3a0xZN0GU-fdET6SxiomEnmnKCg-mBrRGUAjsIE_CuI52-PqtCHB3sgKnkPe7Sb6PAvvragt/pub?output=csv",
+    "2026": "https://docs.google.com/spreadsheets/d/e/2PACX-1vS3e4wkTOGS0LzTHuzOi7mdaETyg6_t1MQAHB4cwsl18Wu-ZnlOUlq8f26HkFPdeyTjECM6udljL63p/pub?output=csv",
+    "2027": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQi71_zzcGQDLlxIUCdKuBJKfIDWTgHDHB1nM5Zk0T4LqETAkhZ4j7U82IxBDC0H7NjgUX1iMOfXX8I/pub?output=csv"
+};
 
 let allData = [];
 let filteredData = [];
+let loadRequest = 0;
 
 const HEADERS = {
 
@@ -812,9 +1018,42 @@ const HEADERS = {
     product: "Tipo de prenda o de producto",
     quantity: "Cantidad",
     price: "Precio total",
+    labelType: "Etiqueta",
     user: "Usuario"
 
 };
+
+const HEADER_ALIASES = {
+    "tipo de prenda o producto": HEADERS.product,
+    "tipo de etiqueta": HEADERS.labelType
+};
+
+function normalizeHeader(header) {
+
+    return header
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/\s+/g, " ");
+
+}
+
+function canonicalHeader(header) {
+
+    const normalized =
+        normalizeHeader(header);
+
+    return (
+        Object.values(HEADERS).find(
+            value =>
+                normalizeHeader(value) === normalized
+        ) ||
+        HEADER_ALIASES[normalized] ||
+        header
+    );
+
+}
 
 function parseCSV(text) {
 
@@ -887,7 +1126,7 @@ function csvToObjects(text) {
     if (!rows.length) return [];
 
     const headers =
-        rows[0].map(h => h.trim());
+        rows[0].map(canonicalHeader);
 
     return rows.slice(1).map(row => {
 
@@ -1050,12 +1289,18 @@ function startOfDay(date) {
 
 async function loadData() {
 
+    const year =
+        document.getElementById("yearFilter").value;
+
+    const requestId =
+        ++loadRequest;
+
     const tableBody =
         document.getElementById("tableBody");
 
     tableBody.innerHTML = `
         <tr>
-            <td colspan="9" class="loading">
+            <td colspan="10" class="loading">
                 Cargando información...
             </td>
         </tr>
@@ -1063,9 +1308,14 @@ async function loadData() {
 
     try {
 
+        const url =
+            new URL(SHEET_URLS[year]);
+
+        url.searchParams.set("_", Date.now());
+
         const response =
             await fetch(
-                CSV_URL + "&_=" + Date.now(),
+                url,
                 {
                     cache: "no-store"
                 }
@@ -1082,8 +1332,14 @@ async function loadData() {
         const text =
             await response.text();
 
+        if (requestId !== loadRequest) return;
+
         allData =
             csvToObjects(text);
+
+        if (!allData.length) {
+            throw new Error("La hoja seleccionada no contiene pedidos.");
+        }
 
         populateFilters();
 
@@ -1092,16 +1348,27 @@ async function loadData() {
         document.getElementById(
             "lastUpdate"
         ).textContent =
-            "Actualizado: " +
+            `Año ${year} · Actualizado: ` +
             new Date().toLocaleString("es-GT");
 
     } catch (error) {
 
+        if (requestId !== loadRequest) return;
+
         console.error(error);
+
+        allData = [];
+        filteredData = [];
+        render();
+
+        document.getElementById(
+            "lastUpdate"
+        ).textContent =
+            `No se pudieron cargar los pedidos de ${year}.`;
 
         tableBody.innerHTML = `
             <tr>
-                <td colspan="9" class="error">
+                <td colspan="10" class="error">
                     No se pudieron cargar los datos.
                     <br><br>
                     ${error.message}
@@ -1338,7 +1605,7 @@ function renderTable() {
 
         tbody.innerHTML = `
             <tr>
-                <td colspan="9" class="empty">
+                <td colspan="10" class="empty">
                     No hay pedidos que
                     coincidan con los filtros.
                 </td>
@@ -1463,6 +1730,12 @@ function renderTable() {
                     <td>
                         ${escapeHTML(
                             row[HEADERS.product] || "—"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            row[HEADERS.labelType] || "—"
                         )}
                     </td>
 
@@ -1895,6 +2168,11 @@ function showDetails(index) {
         ],
 
         [
+            "Tipo de etiqueta",
+            row[HEADERS.labelType]
+        ],
+
+        [
             "Cantidad de prendas",
             parseNumber(
                 row[HEADERS.quantity]
@@ -1987,6 +2265,25 @@ function escapeHTML(value) {
         .replace(/'/g, "&#039;");
 
 }
+
+document.getElementById(
+    "yearFilter"
+).innerHTML =
+    Object.keys(SHEET_URLS)
+        .sort()
+        .map(year => `<option value="${year}">${year}</option>`)
+        .join("");
+
+document.getElementById(
+    "yearFilter"
+).value = "2026";
+
+document.getElementById(
+    "yearFilter"
+).addEventListener(
+    "change",
+    loadData
+);
 
 document.getElementById(
     "search"
